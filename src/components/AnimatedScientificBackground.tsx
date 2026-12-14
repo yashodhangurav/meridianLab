@@ -42,9 +42,12 @@ const HERO_DROPLETS: FloatingDroplet[] = [
 ];
 
 const AMBIENT_DROPLETS: FloatingDroplet[] = [
-  { id: 'a1', size: '7.5rem', top: '14%', left: '84%', depth: 'far', animClass: 'sci-float-slow', delay: '-3s', opacity: 0.34 },
-  { id: 'a2', size: '4.6rem', top: '48%', left: '6%', depth: 'far', animClass: 'sci-float-drift', delay: '-9s', opacity: 0.28 },
-  { id: 'a3', size: '6.2rem', top: '76%', left: '78%', depth: 'far', animClass: 'sci-float-slow', delay: '-15s', opacity: 0.3 },
+  { id: 'a1', size: '8.2rem', top: '12%', left: '84%', depth: 'far', animClass: 'sci-float-slow', delay: '-3s', opacity: 0.56 },
+  { id: 'a2', size: '5.0rem', top: '42%', left: '6%', depth: 'mid', animClass: 'sci-float-drift', delay: '-9s', opacity: 0.52 },
+  { id: 'a3', size: '6.8rem', top: '74%', left: '80%', depth: 'mid', animClass: 'sci-float-slow', delay: '-15s', opacity: 0.54 },
+  { id: 'a4', size: '3.6rem', top: '24%', left: '14%', depth: 'far', animClass: 'sci-float-drift', delay: '-6s', opacity: 0.44 },
+  { id: 'a5', size: '4.4rem', top: '62%', left: '46%', depth: 'far', animClass: 'sci-float-slow', delay: '-12s', opacity: 0.4 },
+  { id: 'a6', size: '3.0rem', top: '86%', left: '22%', depth: 'near', animClass: 'sci-float-drift', delay: '-2s', opacity: 0.55 },
 ];
 
 /**
@@ -207,7 +210,7 @@ export const AnimatedScientificBackground: React.FC<AnimatedScientificBackground
     let currentPx = 0;
     let currentPy = 0;
 
-    const count = variant === 'hero' ? 46 : 26;
+    const count = variant === 'hero' ? 46 : 36;
     const colors: Particle['color'][] = ['blue', 'cyan', 'teal', 'white'];
     const particles: Particle[] = Array.from({ length: count }, (_, i) => {
       const z = 0.28 + ((i * 19) % 72) / 100;
@@ -274,8 +277,8 @@ export const AnimatedScientificBackground: React.FC<AnimatedScientificBackground
         }
       }
 
-      const maxDist = variant === 'hero' ? 185 : 155;
-      const alphaScale = variant === 'hero' ? 1 : 0.52;
+      const maxDist = variant === 'hero' ? 185 : 165;
+      const alphaScale = variant === 'hero' ? 1 : 0.82;
 
       // Compute parallax-adjusted screen coordinates
       const coords = particles.map((p) => ({
@@ -398,7 +401,7 @@ export const AnimatedScientificBackground: React.FC<AnimatedScientificBackground
         background:
           variant === 'hero'
             ? 'linear-gradient(135deg, #FAFCFF 0%, #EFF6FE 46%, #E2F0FC 78%, #D7EAFA 100%)'
-            : 'linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 52%, #EFF6FD 100%)',
+            : 'linear-gradient(145deg, #FAFCFF 0%, #F1F7FE 52%, #E5F1FC 100%)',
       }}
     >
       {/* Ambient Radial Illumination Blooms */}
@@ -408,32 +411,38 @@ export const AnimatedScientificBackground: React.FC<AnimatedScientificBackground
           background:
             variant === 'hero'
               ? 'radial-gradient(circle at 28% 58%, rgba(186, 230, 253, 0.42) 0%, rgba(255,255,255,0) 48%), radial-gradient(circle at 76% 42%, rgba(29, 95, 214, 0.11) 0%, rgba(13, 148, 136, 0.05) 36%, rgba(255,255,255,0) 64%)'
-              : 'radial-gradient(circle at 80% 25%, rgba(186, 230, 253, 0.22) 0%, rgba(255,255,255,0) 55%)',
+              : 'radial-gradient(circle at 82% 24%, rgba(186, 230, 253, 0.38) 0%, rgba(255,255,255,0) 52%), radial-gradient(circle at 16% 78%, rgba(29, 95, 214, 0.09) 0%, rgba(255,255,255,0) 50%)',
         }}
       />
 
-      {/* Far-Depth Bokeh DNA Helix (top-left atmospheric depth in hero) */}
-      {variant === 'hero' && (
-        <div
-          ref={parallaxMidRef}
-          className="absolute inset-0 will-change-transform"
-        >
-          <div
-            className="absolute -top-[16%] -left-[8%] w-[34rem] md:w-[44rem] h-[72rem] opacity-50 sci-dna-float-far"
-            style={{ transform: 'rotate(36deg)' }}
-          >
-            <DnaHelixSvg idPrefix="dna-far" blurred />
-          </div>
+      {/* Far-Depth Bokeh DNA Helix */}
+      <div ref={parallaxMidRef} className="absolute inset-0 will-change-transform">
+        {variant === 'hero' ? (
+          <>
+            <div
+              className="absolute -top-[16%] -left-[8%] w-[34rem] md:w-[44rem] h-[72rem] opacity-50 sci-dna-float-far"
+              style={{ transform: 'rotate(36deg)' }}
+            >
+              <DnaHelixSvg idPrefix="dna-far" blurred />
+            </div>
 
-          {/* Right Foreground/Midground Translucent DNA Double Helix */}
+            {/* Right Foreground/Midground Translucent DNA Double Helix */}
+            <div
+              className="absolute -bottom-[14%] right-[-8%] md:right-[1%] w-[36rem] md:w-[50rem] h-[86rem] opacity-85 sci-dna-float-near"
+              style={{ transform: 'rotate(32deg)' }}
+            >
+              <DnaHelixSvg idPrefix="dna-near" />
+            </div>
+          </>
+        ) : (
           <div
-            className="absolute -bottom-[14%] right-[-8%] md:right-[1%] w-[36rem] md:w-[50rem] h-[86rem] opacity-85 sci-dna-float-near"
-            style={{ transform: 'rotate(32deg)' }}
+            className="absolute -bottom-[18%] -right-[6%] w-[32rem] md:w-[42rem] h-[74rem] opacity-40 sci-dna-float-far"
+            style={{ transform: 'rotate(34deg)' }}
           >
-            <DnaHelixSvg idPrefix="dna-near" />
+            <DnaHelixSvg idPrefix="dna-ambient" blurred />
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Dynamic Particle Network Canvas (blue, light cyan, teal, white + connecting lines) */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />

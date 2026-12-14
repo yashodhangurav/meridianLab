@@ -1,121 +1,280 @@
-export type PatientStatus = 'Active' | 'Pending Report' | 'Verified';
+export type PatientStatus = 'ACTIVE' | 'PENDING_REPORT' | 'VERIFIED' | 'INACTIVE';
 
 export interface Patient {
-  id: string;
+  id: number;
   mrn: string;
   name: string;
   age: number;
-  gender: 'Female' | 'Male' | 'Other';
-  bloodGroup: string;
+  gender: string;
   phone: string;
   email: string;
-  referringDoctor: string;
-  lastVisit: string;
+  address: string;
+  registrationDate: string;
+  bloodGroup: string | null;
+  referringDoctor: string | null;
+  lastVisit: string | null;
   activeTests: number;
   status: PatientStatus;
-  notes: string;
+  notes: string | null;
+}
+
+export interface PatientRequest {
+  mrn?: string;
+  name: string;
+  age: number;
+  gender: string;
+  phone: string;
+  email: string;
+  address: string;
+  registrationDate?: string;
+  bloodGroup?: string;
+  referringDoctor?: string;
+  status?: PatientStatus;
+  notes?: string;
+}
+
+export interface Doctor {
+  id: number;
+  licenseNumber: string | null;
+  name: string;
+  specialization: string;
+  department: string | null;
+  phone: string;
+  email: string;
+  qualification: string | null;
+  active: boolean;
+  joinedDate: string;
+}
+
+export interface DoctorRequest {
+  licenseNumber?: string;
+  name: string;
+  specialization: string;
+  department?: string;
+  phone: string;
+  email: string;
+  qualification?: string;
+  active?: boolean;
+  joinedDate?: string;
 }
 
 export type TestCategory =
-  | 'Hematology'
-  | 'Biochemistry'
-  | 'Endocrinology'
-  | 'Immunology'
-  | 'Microbiology';
+  | 'HEMATOLOGY'
+  | 'BIOCHEMISTRY'
+  | 'ENDOCRINOLOGY'
+  | 'IMMUNOLOGY'
+  | 'MICROBIOLOGY'
+  | 'PATHOLOGY'
+  | 'URINALYSIS';
 
-export type TestAvailability = 'Available' | 'Stat Ready' | 'Maintenance';
+export const TEST_CATEGORIES: TestCategory[] = [
+  'HEMATOLOGY',
+  'BIOCHEMISTRY',
+  'ENDOCRINOLOGY',
+  'IMMUNOLOGY',
+  'MICROBIOLOGY',
+  'PATHOLOGY',
+  'URINALYSIS',
+];
 
-export interface DiagnosticTest {
-  id: string;
+export interface LabTest {
+  id: number;
   code: string;
   name: string;
   category: TestCategory;
-  sampleType: string;
-  turnaroundTime: string;
-  price: string;
-  status: TestAvailability;
-  methodology: string;
-  parametersCount: number;
-  description: string;
+  description: string | null;
+  price: number;
+  normalReferenceInfo: string;
+  sampleType: string | null;
+  turnaroundTime: string | null;
+  active: boolean;
 }
 
-export type ParameterFlag = 'normal' | 'low' | 'high' | 'critical';
-
-export interface ReportParameter {
-  id: string;
+export interface LabTestRequest {
+  code?: string;
   name: string;
-  value: string;
-  numericValue: number;
-  unit: string;
-  refMin: number;
-  refMax: number;
-  refRangeLabel: string;
-  flag: ParameterFlag;
+  category: TestCategory;
+  description?: string;
+  price: number;
+  normalReferenceInfo: string;
+  sampleType?: string;
+  turnaroundTime?: string;
+  active?: boolean;
 }
 
-export type ReportStatus = 'verified' | 'pending' | 'critical';
+export type AppointmentStatus =
+  | 'SCHEDULED'
+  | 'CHECKED_IN'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'NO_SHOW';
 
-export interface LabReport {
-  id: string;
-  reportCode: string;
-  patientId: string;
+export interface Appointment {
+  id: number;
+  appointmentCode: string;
+  patientId: number;
   patientName: string;
   patientMrn: string;
-  patientAgeGender: string;
-  panelName: string;
-  category: TestCategory;
+  doctorId: number;
   doctorName: string;
-  technicianName: string;
-  collectedAt: string;
-  reportedAt: string;
-  verifiedAt?: string;
-  status: ReportStatus;
-  clinicalNote: string;
-  parameters: ReportParameter[];
+  doctorSpecialization: string;
+  appointmentDate: string;
+  status: AppointmentStatus;
+  reason: string | null;
 }
 
-export type SampleStage = 'scheduled' | 'collected' | 'processing' | 'verified';
+export interface AppointmentRequest {
+  appointmentCode?: string;
+  patientId: number;
+  doctorId: number;
+  appointmentDate: string;
+  status?: AppointmentStatus;
+  reason?: string;
+}
 
-export interface AppointmentSample {
-  id: string;
+export type SampleStatus =
+  | 'SCHEDULED'
+  | 'COLLECTED'
+  | 'IN_PROCESSING'
+  | 'ANALYZED'
+  | 'VERIFIED'
+  | 'REJECTED';
+
+export interface Sample {
+  id: number;
   sampleBarcode: string;
-  patientId: string;
+  patientId: number;
   patientName: string;
+  patientMrn: string;
+  testId: number;
   testCode: string;
   testName: string;
-  scheduledTime: string;
-  specimenType: string;
-  phlebotomist: string;
-  bench: string;
-  stage: SampleStage;
-  priority: 'Routine' | 'STAT';
+  collectionDate: string;
+  sampleType: string;
+  status: SampleStatus;
+  collectedBy: string | null;
+  priority: string | null;
+  notes: string | null;
 }
 
-export interface StaffMember {
-  id: string;
-  name: string;
-  role: 'Doctor' | 'Lab Technician';
-  specialty: string;
-  credential: string;
-  status: 'On Duty' | 'In Review' | 'Off Shift';
+export interface SampleRequest {
+  sampleBarcode?: string;
+  patientId: number;
+  testId: number;
+  collectionDate?: string;
+  sampleType: string;
+  status?: SampleStatus;
+  collectedBy?: string;
+  priority?: string;
+  notes?: string;
 }
 
-export interface LabActivityItem {
-  id: string;
-  timestamp: string;
-  actor: string;
-  action: string;
-  target: string;
-  type: 'patient' | 'sample' | 'report' | 'alert';
+export type ResultStatus = 'NORMAL' | 'LOW' | 'HIGH' | 'CRITICAL' | 'BORDERLINE';
+
+export interface ReportResult {
+  id: number;
+  reportId: number;
+  reportCode: string;
+  testParameter: string;
+  measuredValue: number;
+  unit: string;
+  referenceRange: string;
+  refMin: number | null;
+  refMax: number | null;
+  resultStatus: ResultStatus;
+}
+
+export interface ReportResultRequest {
+  reportId: number;
+  testParameter: string;
+  measuredValue: number;
+  unit: string;
+  referenceRange: string;
+  refMin?: number | null;
+  refMax?: number | null;
+  resultStatus?: ResultStatus;
+}
+
+export type ReportStatus =
+  | 'PENDING'
+  | 'UNDER_REVIEW'
+  | 'VERIFIED'
+  | 'CRITICAL'
+  | 'REJECTED';
+
+export interface LabReport {
+  id: number;
+  reportCode: string;
+  patientId: number;
+  patientName: string;
+  patientMrn: string;
+  doctorId: number;
+  doctorName: string;
+  doctorSpecialization: string;
+  reportDate: string;
+  verificationStatus: ReportStatus;
+  panelName: string | null;
+  technicianName: string | null;
+  verifiedAt: string | null;
+  clinicalNote: string | null;
+  results: ReportResult[];
+}
+
+export interface LabReportRequest {
+  reportCode?: string;
+  patientId: number;
+  doctorId: number;
+  reportDate?: string;
+  verificationStatus?: ReportStatus;
+  panelName?: string;
+  technicianName?: string;
+  clinicalNote?: string;
+}
+
+export interface DashboardSummary {
+  totalPatients: number;
+  totalDoctors: number;
+  totalLabTests: number;
+  totalAppointments: number;
+  totalSamples: number;
+  activeSamples: number;
+  totalReports: number;
+  pendingReports: number;
+  verifiedReports: number;
+  criticalReports: number;
 }
 
 export interface LabSettings {
+  id: number | null;
   labName: string;
   cliaId: string;
   address: string;
   email: string;
   directorName: string;
-  unitSystem: 'Conventional' | 'SI Units';
+  unitSystem: string;
   autoFlagAbnormal: boolean;
   requireDualSignOff: boolean;
 }
+
+export interface LabSettingsRequest {
+  labName: string;
+  cliaId: string;
+  address: string;
+  email: string;
+  directorName: string;
+  unitSystem: string;
+  autoFlagAbnormal: boolean;
+  requireDualSignOff: boolean;
+}
+
+export const EMPTY_SETTINGS: LabSettings = {
+  id: null,
+  labName: 'Meridian Lab',
+  cliaId: '',
+  address: '',
+  email: '',
+  directorName: '',
+  unitSystem: 'Conventional',
+  autoFlagAbnormal: true,
+  requireDualSignOff: true,
+};

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 
 interface SplitButtonProps {
@@ -7,6 +8,9 @@ interface SplitButtonProps {
   size?: 'default' | 'large';
   icon?: 'arrow-right' | 'arrow-down' | 'arrow-left' | 'none';
   iconOnly?: boolean;
+  to?: string;
+  navLink?: boolean;
+  end?: boolean;
   href?: string;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   type?: 'button' | 'submit' | 'reset';
@@ -34,6 +38,9 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
   size = 'default',
   icon = 'arrow-right',
   iconOnly = false,
+  to,
+  navLink = false,
+  end = false,
   href,
   onClick,
   type = 'button',
@@ -42,16 +49,17 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
   className = '',
   ariaLabel,
 }) => {
-  const classes = [
-    'btn',
-    `btn--${variant}`,
-    size === 'large' ? 'btn--large' : '',
-    iconOnly ? 'btn--icon-only' : '',
-    active ? 'is-active' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const buildClasses = (isActiveState: boolean) =>
+    [
+      'btn',
+      `btn--${variant}`,
+      size === 'large' ? 'btn--large' : '',
+      iconOnly ? 'btn--icon-only' : '',
+      isActiveState ? 'is-active' : '',
+      className,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
   const iconEl =
     icon === 'arrow-right' ? (
@@ -80,9 +88,41 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
     </>
   );
 
+  if (to) {
+    if (navLink) {
+      return (
+        <NavLink
+          to={to}
+          end={end}
+          onClick={onClick}
+          className={({ isActive }) => buildClasses(isActive || active)}
+          aria-label={ariaLabel || label}
+        >
+          {content}
+        </NavLink>
+      );
+    }
+
+    return (
+      <Link
+        to={to}
+        onClick={onClick}
+        className={buildClasses(active)}
+        aria-label={ariaLabel || label}
+      >
+        {content}
+      </Link>
+    );
+  }
+
   if (href) {
     return (
-      <a href={href} onClick={onClick} className={classes} aria-label={ariaLabel || label}>
+      <a
+        href={href}
+        onClick={onClick}
+        className={buildClasses(active)}
+        aria-label={ariaLabel || label}
+      >
         {content}
       </a>
     );
@@ -93,7 +133,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={classes}
+      className={buildClasses(active)}
       aria-label={ariaLabel || label}
     >
       {content}

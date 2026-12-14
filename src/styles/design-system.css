@@ -58,7 +58,13 @@ body {
 }
 
 .site-section:first-of-type {
-  padding-top: 5rem;
+  padding-top: 6.5rem;
+}
+
+@media (min-width: 1024px) {
+  .site-section:first-of-type {
+    padding-top: 5.5rem;
+  }
 }
 
 .top-header {

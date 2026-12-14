@@ -3,13 +3,13 @@ import { AnimatedScientificBackground } from './AnimatedScientificBackground';
 import { SplitButton } from './SplitButton';
 
 interface HeroSectionProps {
-  onJumpToDashboard: () => void;
+  onScrollDown?: () => void;
   totalReports: number;
   pendingCount: number;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  onJumpToDashboard,
+  onScrollDown,
   totalReports,
   pendingCount,
 }) => {
@@ -21,7 +21,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     >
       <AnimatedScientificBackground variant="hero" className="absolute inset-0 z-0" />
 
-      <div className="container relative z-10 pt-70 lg:pt-20 justify-between lg:grid md:grid-cols-2 md:gap-x-20 h-full">
+      <div className="container relative z-10 pt-20 justify-between lg:grid md:grid-cols-2 md:gap-x-20 h-full">
         <div className="mb-90 lg:mb-0">
           <h1 className="h1 -mt-[0.1em] text-navy-800">
             Clinical
@@ -51,11 +51,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 label="Open Dashboard"
                 variant="primary"
                 icon="arrow-right"
-                href="#dashboard"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onJumpToDashboard();
-                }}
+                to="/dashboard"
               />
             </div>
           </div>
@@ -65,11 +61,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               label="Scroll"
               variant="outline"
               icon="arrow-down"
-              href="#dashboard"
+              href="#overview"
               className="opacity-30 hover:opacity-80 btn--scroll-down"
               onClick={(e) => {
-                e.preventDefault();
-                onJumpToDashboard();
+                if (onScrollDown) {
+                  e.preventDefault();
+                  onScrollDown();
+                }
               }}
             />
           </div>

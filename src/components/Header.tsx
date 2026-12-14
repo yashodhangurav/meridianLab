@@ -1,20 +1,27 @@
 import React, { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { SplitButton } from './SplitButton';
 
-interface HeaderProps {
-  currentRoute: 'home' | 'faqs';
-  onNavigate: (route: 'home' | 'faqs', anchor?: string) => void;
-  onOpenRegistration: () => void;
-}
+const NAV_ITEMS: { label: string; to: string }[] = [
+  { label: 'Dashboard', to: '/dashboard' },
+  { label: 'Patients', to: '/patients' },
+  { label: 'Tests', to: '/tests' },
+  { label: 'Reports', to: '/reports' },
+  { label: 'Schedule', to: '/schedule' },
+  { label: 'Protocols', to: '/protocols' },
+  { label: 'Settings', to: '/settings' },
+];
 
-export const Header: React.FC<HeaderProps> = ({
-  currentRoute,
-  onNavigate,
-  onOpenRegistration,
-}) => {
+export const Header: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const { pathname } = useLocation();
+
+  // Close mobile drawer on route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -29,22 +36,10 @@ export const Header: React.FC<HeaderProps> = ({
       setTheme(nextTheme);
     };
 
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const navItems = [
-    { label: 'Dashboard', anchor: 'dashboard' },
-    { label: 'Patients', anchor: 'patients' },
-    { label: 'Reports', anchor: 'reports' },
-    { label: 'Schedule', anchor: 'contact-us' },
-  ];
-
-  const handleLinkClick = (e: React.MouseEvent, anchor?: string, route: 'home' | 'faqs' = 'home') => {
-    e.preventDefault();
-    setMenuOpen(false);
-    onNavigate(route, anchor);
-  };
+  }, [pathname]);
 
   return (
     <>
@@ -52,54 +47,47 @@ export const Header: React.FC<HeaderProps> = ({
         className={`w-full fixed left-0 top-0 z-50 header ${menuOpen ? 'menu--active' : ''}`}
         data-theme={theme}
       >
-        <div className="container pt-20 lg:pt-10 pb-10 flex justify-between items-center lg:grid lg:gap-x-20 lg:grid-cols-3 laptop:grid-cols-2 h-60 lg:h-50 z-10 relative">
-          <div className="flex">
-            <a
+        <div className="container pt-20 lg:pt-10 pb-10 flex justify-between items-center gap-x-16 h-60 lg:h-50 z-10 relative">
+          <div className="flex flex-shrink-0">
+            <Link
               className="btn btn--secondary header-logo"
-              href="/"
-              onClick={(e) => handleLinkClick(e, 'top', 'home')}
+              to="/"
               aria-label="Meridian Diagnostic Lab Manager Home"
             >
               <div className="btn__text">
                 <BrandMark size="sm" />
               </div>
-            </a>
+            </Link>
           </div>
 
-          <div className="hidden lg:flex justify-between items-center col-span-2 laptop:col-span-1">
-            <ul role="menu" className="flex gap-x-3">
-              {navItems.map((item) => (
-                <li key={item.anchor} className="relative">
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex justify-between items-center gap-x-14 flex-grow justify-end"
+          >
+            <ul className="flex items-center gap-x-3">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.to} className="relative">
                   <SplitButton
                     label={item.label}
                     variant="secondary"
                     icon="none"
-                    href={`/#${item.anchor}`}
-                    onClick={(e) => handleLinkClick(e, item.anchor, 'home')}
+                    to={item.to}
+                    navLink
                   />
                 </li>
               ))}
-              <li className="relative">
-                <SplitButton
-                  label="Protocols"
-                  variant="secondary"
-                  icon="none"
-                  href="/faqs"
-                  active={currentRoute === 'faqs'}
-                  onClick={(e) => handleLinkClick(e, undefined, 'faqs')}
-                />
-              </li>
             </ul>
 
-            <div>
+            <div className="flex-shrink-0">
               <SplitButton
                 label="Register Patient"
                 variant="secondary"
                 icon="arrow-right"
-                onClick={onOpenRegistration}
+                to="/patients/new"
+                navLink
               />
             </div>
-          </div>
+          </nav>
 
           <div className="lg:hidden flex items-center gap-x-8">
             <button
@@ -127,32 +115,42 @@ export const Header: React.FC<HeaderProps> = ({
       </header>
 
       {/* Mobile Full-Screen Drawer matching Glyphic clip-path navigation */}
-      <div
+      <nav
+        aria-label="Mobile Navigation"
         className={`fixed inset-0 z-40 bg-clinical-surface text-navy-800 pt-90 px-20 pb-30 flex flex-col justify-between lg:hidden mobile-drawer ${
           menuOpen ? 'is-open' : ''
         }`}
       >
-        <div className="flex flex-col gap-y-12 pt-20">
-          <p className="text--dot uppercase text-xs opacity-60 mb-10">Lab Navigation</p>
-          {navItems.map((item) => (
-            <a
-              key={item.anchor}
-              href={`/#${item.anchor}`}
-              onClick={(e) => handleLinkClick(e, item.anchor, 'home')}
-              className="h2 py-12 border-b border-navy-800/15 flex items-center justify-between"
+        <div className="flex flex-col gap-y-8 pt-10 overflow-y-auto">
+          <p className="text--dot uppercase text-xs opacity-60 mb-6">Lab Navigation</p>
+          <NavLink
+            to="/"
+            end
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) =>
+              `h2 py-10 border-b border-navy-800/15 flex items-center justify-between ${
+                isActive ? 'text-medical-600 font-medium' : ''
+              }`
+            }
+          >
+            <span>Overview</span>
+            <span className="text-sm opacity-50">→</span>
+          </NavLink>
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `h2 py-10 border-b border-navy-800/15 flex items-center justify-between ${
+                  isActive ? 'text-medical-600 font-medium' : ''
+                }`
+              }
             >
               <span>{item.label}</span>
               <span className="text-sm opacity-50">→</span>
-            </a>
+            </NavLink>
           ))}
-          <a
-            href="/faqs"
-            onClick={(e) => handleLinkClick(e, undefined, 'faqs')}
-            className="h2 py-12 border-b border-navy-800/15 flex items-center justify-between"
-          >
-            <span>Protocols & FAQs</span>
-            <span className="text-sm opacity-50">→</span>
-          </a>
         </div>
 
         <div className="pt-20">
@@ -161,13 +159,11 @@ export const Header: React.FC<HeaderProps> = ({
             variant="primary"
             size="large"
             className="w-full"
-            onClick={() => {
-              setMenuOpen(false);
-              onOpenRegistration();
-            }}
+            to="/patients/new"
+            onClick={() => setMenuOpen(false)}
           />
         </div>
-      </div>
+      </nav>
     </>
   );
 };
